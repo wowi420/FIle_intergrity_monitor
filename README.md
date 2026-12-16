@@ -25,12 +25,13 @@
  
  ## How to config
  config filename: config.yml
- """
+
+ '''
 
  file: ["/home"]
  time: 2026-09-07 19:16:16 <-- this line is useless for now so you can skip this one but i will use it in the near future
 
- """
+ '''
 
  ## External Prequisites/Dependencies
  -watchdog
@@ -47,4 +48,19 @@
  -SELinux Constraints: Mention that running this on aggressively restricted distributions might result in AVC denials without specific policy exceptions.
 
  ## implementation
- (still on development)
+   # Manual implementation
+      -Go to /etc/systemd/system
+      -create a file "FIM.service"
+      '''
+      [Unit]
+      Description = Monitor file intergrity
+      [Service]
+      Type=Simple
+      User=[USERNAME]
+      WorkingDirectory=[DIRECTORIES THAT CONTAINS THE PYTHON FILE]
+      ExecStart= /usr/bin/python3 [DIRECTORIES THAT CONTAINS THE PYTHON FILE]
+      StandardOutput=journal
+      StandardError=journal
+      Restart=always
+
+      '''

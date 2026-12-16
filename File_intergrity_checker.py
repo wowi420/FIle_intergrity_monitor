@@ -13,25 +13,28 @@ import httpx
 logger = logging.getLogger(__name__)
 logging.basicConfig(stream=sys.stdout, format='%(message)s', level=logging.WARN)
 
-
-with open("config.yml","r") as konfiguration:
+yaml_file = Path(__file__).resolve().parent / "config.yml"
+with open(yaml_file,"r") as konfiguration:
     config : dict = yaml.safe_load(konfiguration)
     logger.info("Opening config file")
 
-with sqlite3.connect("data.db") as data:
-    cursor = data.cursor()
-    query = """
-        CREATE TABLE IF NOT EXISTS List_file (
-        file_name TEXT PRIMARY KEY,
-        file_size INTEGER,
-        file_hash TEXT,
-        modified TIMESTAMP,
-        access TIMESTAMP,
-        time_alert TIMESTAMP)
-        """
-    cursor.execute(query)
-    data.commit()
-
+data_path = Path(__file__).resolve().parent / "data.db"
+with sqlite3.connect(data_path) as data:
+    try:
+        cursor = data.cursor()
+        query = """
+            CREATE TABLE IF NOT EXISTS List_file (
+            file_name TEXT PRIMARY KEY,
+            file_size INTEGER,
+            file_hash TEXT,
+            modified TIMESTAMP,
+            access TIMESTAMP,
+            time_alert TIMESTAMP)
+            """
+        cursor.execute(query)
+        data.commit()
+    except sqlite3.OperationalError as err:
+        logger.error(f"ERROR: {err}")
 
 def hasher(data):
     try:
@@ -85,7 +88,7 @@ def base_scan():
 
 
 def checker():
-    with sqlite3.connect("data.db") as conn:
+    with sqlite3.connect(data_path) as conn:
         ret_query = """
             SELECT file_hash,file_size,modified, access
             FROM List_file
@@ -117,7 +120,7 @@ def checker():
     #and this block is used to notify admin if theres a diffrence in data, this block may not be used 
 
 def peeker(file):
-    datp = Path(file)
+    datp = data_path
     query = """
         SELECT file_hash, file_size, modified
         FROM List_file
@@ -142,7 +145,7 @@ def peeker(file):
             logger.warning(f"cannot found file: {file}")
             
 def time_checker(file): #this function is complicated, a lot of bugs need to fix/replace the yaml.dump
-    with sqlite3.connect("data.db") as conn:
+    with sqlite3.connect(data_path) as conn:
         query = """
                 SELECT time_alert
                 FROM List_file
@@ -213,7 +216,7 @@ class Watcher_File(FileSystemEventHandler):
 
 if __name__ == "__main__":
     try:
-        with sqlite3.connect("data.db") as butch:
+        with sqlite3.connect(data_path) as butch:
             cursor = butch.cursor()
             m =cursor.execute("SELECT 1 FROM List_file LIMIT 1;")
             if cursor.fetchone() == None:
@@ -224,6 +227,7 @@ if __name__ == "__main__":
             butch.commit()
     except Exception:
         print(f"\n bro what the fuck")
+        
 
     try:
         event_handler = Watcher_File()

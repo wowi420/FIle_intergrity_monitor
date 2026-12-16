@@ -1,0 +1,13 @@
+-finish baseline scan(done)
+-intergrate sqlite intp baselinescan and checker(done)
+-learn further about sqlite on freecodecamp (it already bookmarked)
+-fix the observer logic(done)
+-fix the warning system on watchdog, make it bundles the same warning as one or make it not to report the same thing within 5 seconds(read the bookmarked linux foundation page)(done?)
+-yaml.dump just overwritting everything i need to find a way not to without needing more libraries(on hold, use time.sleep for temporary timer)
+-fix all bug listed in gemini
+-re-configure sqlite database to add time of alerts(done)
+-fix format problem in time checker function(done)
+-put the script into a file [name].service in /etc/systemd/system
+-add an documentation
+-make it could retrieve the config file from outside the folder
+-add concurency in this module cause god damn it slow as fuck at scanning /home dir, refer from previous project in network scanner
